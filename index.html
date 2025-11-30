@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Georgia', 'Playfair Display', serif;
+      background: #F5EDE9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    .title {
+      font-size: 2.5rem;
+      color: #8B6F5C;
+      margin-bottom: 3rem;
+      font-weight: 400;
+      letter-spacing: 2px;
+    }
+
+    .timer-circle {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .circle-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 8px 30px rgba(139, 111, 92, 0.15);
+    }
+
+    .timer-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+    }
+
+    .time-display {
+      font-size: 4rem;
+      color: #8B6F5C;
+      font-weight: 300;
+      margin-bottom: 0.5rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .session-label {
+      font-size: 1rem;
+      color: #B8967D;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-weight: 400;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 1rem 2rem;
+      border: 2px solid #8B6F5C;
+      background: #FFFFFF;
+      color: #8B6F5C;
+      font-size: 1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Georgia', serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .btn:hover {
+      background: #8B6F5C;
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(139, 111, 92, 0.3);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: #D4A88D;
+      border-color: #D4A88D;
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #C39275;
+      border-color: #C39275;
+    }
+
+    .settings {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .setting-label {
+      font-size: 0.875rem;
+      color: #B8967D;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .setting-value {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #FFFFFF;
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+      box-shadow: 0 2px 10px rgba(139, 111, 92, 0.1);
+    }
+
+    .setting-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #D4A88D;
+      background: #FFFFFF;
+      color: #D4A88D;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1.125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .setting-btn:hover {
+      background: #D4A88D;
+      color: #FFFFFF;
+    }
+
+    .setting-number {
+      font-size: 1.125rem;
+      color: #8B6F5C;
+      min-width: 40px;
+      font-family: 'Courier New', monospace;
+    }
+
+    @media (max-width: 600px) {
+      .title {
+        font-size: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .timer-circle {
+        width: 240px;
+        height: 240px;
+      }
+
+      .time-display {
+        font-size: 3rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <h1 class="title" id="timerTitle">Pomodoro Timer</h1>
+   <div class="timer-circle">
+    <div class="circle-bg"></div>
+    <div class="timer-content">
+     <div class="time-display" id="timeDisplay">
+      25:00
+     </div>
+     <div class="session-label" id="sessionLabel">
+      Work
+     </div>
+    </div>
+   </div>
+   <div class="controls"><button class="btn btn-primary" id="startBtn">Start</button> <button class="btn" id="pauseBtn" style="display: none;">Pause</button> <button class="btn" id="resetBtn">Reset</button>
+   </div>
+   <div class="settings">
+    <div class="setting-group">
+     <div class="setting-label">
+      Work (min)
+     </div>
+     <div class="setting-value"><button class="setting-btn" id="workMinus">−</button> <span class="setting-number" id="workMinutes">25</span> <button class="setting-btn" id="workPlus">+</button>
+     </div>
+    </div>
+    <div class="setting-group">
+     <div class="setting-label">
+      Break (min)
+     </div>
+     <div class="setting-value"><button class="setting-btn" id="breakMinus">−</button> <span class="setting-number" id="breakMinutes">5</span> <button class="setting-btn" id="breakPlus">+</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: '#F5EDE9',
+      surface_color: '#FFFFFF',
+      text_color: '#8B6F5C',
+      primary_action_color: '#D4A88D',
+      secondary_action_color: '#B8967D',
+      font_family: 'Georgia, Playfair Display, serif',
+      font_size: 16,
+      timer_title: 'Focus Time',
+      work_label: 'Work',
+      break_label: 'Break',
+      start_button: 'Start',
+      pause_button: 'Pause',
+      reset_button: 'Reset'
+    };
+
+    let workMinutes = 25;
+    let breakMinutes = 5;
+    let timeLeft = workMinutes * 60;
+    let isRunning = false;
+    let isWorkSession = true;
+    let timerInterval = null;
+
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById('timeDisplay').textContent = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (!isRunning) {
+        isRunning = true;
+        document.getElementById('startBtn').style.display = 'none';
+        document.getElementById('pauseBtn').style.display = 'inline-block';
+        
+        timerInterval = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            updateDisplay();
+          } else {
+            isWorkSession = !isWorkSession;
+            const sessionLabel = document.getElementById('sessionLabel');
+            const config = window.elementSdk.config;
+            sessionLabel.textContent = isWorkSession ? 
+              (config.work_label || defaultConfig.work_label) : 
+              (config.break_label || defaultConfig.break_label);
+            timeLeft = isWorkSession ? workMinutes * 60 : breakMinutes * 60;
+            updateDisplay();
+          }
+        }, 1000);
+      }
+    }
+
+    function pauseTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('startBtn').style.display = 'inline-block';
+      document.getElementById('pauseBtn').style.display = 'none';
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      isWorkSession = true;
+      timeLeft = workMinutes * 60;
+      const config = window.elementSdk.config;
+      document.getElementById('sessionLabel').textContent = 
+        config.work_label || defaultConfig.work_label;
+      updateDisplay();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startTimer);
+    document.getElementById('pauseBtn').addEventListener('click', pauseTimer);
+    document.getElementById('resetBtn').addEventListener('click', resetTimer);
+
+    document.getElementById('workPlus').addEventListener('click', () => {
+      if (workMinutes < 60) {
+        workMinutes++;
+        document.getElementById('workMinutes').textContent = workMinutes;
+        if (isWorkSession && !isRunning) {
+          timeLeft = workMinutes * 60;
+          updateDisplay();
+        }
+      }
+    });
+
+    document.getElementById('workMinus').addEventListener('click', () => {
+      if (workMinutes > 1) {
+        workMinutes--;
+        document.getElementById('workMinutes').textContent = workMinutes;
+        if (isWorkSession && !isRunning) {
+          timeLeft = workMinutes * 60;
+          updateDisplay();
+        }
+      }
+    });
+
+    document.getElementById('breakPlus').addEventListener('click', () => {
+      if (breakMinutes < 30) {
+        breakMinutes++;
+        document.getElementById('breakMinutes').textContent = breakMinutes;
+        if (!isWorkSession && !isRunning) {
+          timeLeft = breakMinutes * 60;
+          updateDisplay();
+        }
+      }
+    });
+
+    document.getElementById('breakMinus').addEventListener('click', () => {
+      if (breakMinutes > 1) {
+        breakMinutes--;
+        document.getElementById('breakMinutes').textContent = breakMinutes;
+        if (!isWorkSession && !isRunning) {
+          timeLeft = breakMinutes * 60;
+          updateDisplay();
+        }
+      }
+    });
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Georgia, serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.background = config.background_color || defaultConfig.background_color;
+      
+      document.querySelector('.circle-bg').style.background = config.surface_color || defaultConfig.surface_color;
+      document.querySelectorAll('.setting-value').forEach(el => {
+        el.style.background = config.surface_color || defaultConfig.surface_color;
+      });
+      document.querySelectorAll('.setting-btn').forEach(el => {
+        el.style.background = config.surface_color || defaultConfig.surface_color;
+      });
+      document.querySelectorAll('.btn:not(.btn-primary)').forEach(el => {
+        el.style.background = config.surface_color || defaultConfig.surface_color;
+      });
+
+      document.querySelector('.title').style.color = config.text_color || defaultConfig.text_color;
+      document.querySelector('.time-display').style.color = config.text_color || defaultConfig.text_color;
+      document.querySelectorAll('.setting-number').forEach(el => {
+        el.style.color = config.text_color || defaultConfig.text_color;
+      });
+      document.querySelectorAll('.btn:not(.btn-primary)').forEach(el => {
+        el.style.color = config.text_color || defaultConfig.text_color;
+        el.style.borderColor = config.text_color || defaultConfig.text_color;
+      });
+
+      document.querySelector('.btn-primary').style.background = config.primary_action_color || defaultConfig.primary_action_color;
+      document.querySelector('.btn-primary').style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+      document.querySelectorAll('.setting-btn').forEach(el => {
+        el.style.color = config.primary_action_color || defaultConfig.primary_action_color;
+        el.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+      });
+
+      document.querySelector('.session-label').style.color = config.secondary_action_color || defaultConfig.secondary_action_color;
+      document.querySelectorAll('.setting-label').forEach(el => {
+        el.style.color = config.secondary_action_color || defaultConfig.secondary_action_color;
+      });
+
+      document.querySelector('.title').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.querySelector('.session-label').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.querySelectorAll('.btn').forEach(el => {
+        el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      });
+      document.querySelectorAll('.setting-label').forEach(el => {
+        el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      });
+
+      document.querySelector('.title').style.fontSize = `${baseSize * 2.5}px`;
+      document.querySelector('.time-display').style.fontSize = `${baseSize * 4}px`;
+      document.querySelector('.session-label').style.fontSize = `${baseSize * 1}px`;
+      document.querySelectorAll('.btn').forEach(el => {
+        el.style.fontSize = `${baseSize * 1}px`;
+      });
+      document.querySelectorAll('.setting-label').forEach(el => {
+        el.style.fontSize = `${baseSize * 0.875}px`;
+      });
+      document.querySelectorAll('.setting-number').forEach(el => {
+        el.style.fontSize = `${baseSize * 1.125}px`;
+      });
+
+      document.getElementById('timerTitle').textContent = config.timer_title || defaultConfig.timer_title;
+      document.getElementById('sessionLabel').textContent = isWorkSession ? 
+        (config.work_label || defaultConfig.work_label) : 
+        (config.break_label || defaultConfig.break_label);
+      document.getElementById('startBtn').textContent = config.start_button || defaultConfig.start_button;
+      document.getElementById('pauseBtn').textContent = config.pause_button || defaultConfig.pause_button;
+      document.getElementById('resetBtn').textContent = config.reset_button || defaultConfig.reset_button;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['timer_title', config.timer_title || defaultConfig.timer_title],
+          ['work_label', config.work_label || defaultConfig.work_label],
+          ['break_label', config.break_label || defaultConfig.break_label],
+          ['start_button', config.start_button || defaultConfig.start_button],
+          ['pause_button', config.pause_button || defaultConfig.pause_button],
+          ['reset_button', config.reset_button || defaultConfig.reset_button]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a6b0c404065fff8',t:'MTc2NDUxMzA4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
